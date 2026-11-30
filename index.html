@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>花式跳繩-輪候自助登記系統</title>
+    <title>花式跳繩班-輪候自助登記系統</title>
 
     <!-- Font Awesome Icons CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -17,7 +17,7 @@
 
     <style>
         /* ==========================================================================
-           1. Pure Native CSS Reset & Typography (Standalone, No Tailwind Dependency)
+           1. Pure Native CSS Reset & Typography (Enlarged Mobile-Friendly Sizing)
            ========================================================================== */
         * {
             box-sizing: border-box;
@@ -35,6 +35,13 @@
             justify-content: center;
             align-items: flex-start;
             padding: 12px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 8px;
+            }
         }
 
         /* App Container Card */
@@ -56,7 +63,7 @@
         .app-header {
             background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%);
             color: #ffffff;
-            padding: 18px 20px;
+            padding: 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -71,20 +78,20 @@
         }
 
         .header-icon {
-            width: 48px;
-            height: 48px;
+            width: 52px;
+            height: 52px;
             background: rgba(255, 255, 255, 0.2);
             border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
+            font-size: 26px;
             border: 1px solid rgba(255, 255, 255, 0.3);
             flex-shrink: 0;
         }
 
         .app-title {
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -96,17 +103,17 @@
         .badge-waiting {
             background: #f59e0b;
             color: #0f172a;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 800;
-            padding: 2px 8px;
+            padding: 3px 9px;
             border-radius: 12px;
             text-transform: uppercase;
         }
 
         .app-subtitle {
-            font-size: 12px;
+            font-size: 14px;
             color: #dbeaff;
-            margin-top: 2px;
+            margin-top: 3px;
         }
 
         /* Header Buttons */
@@ -122,7 +129,7 @@
             border: 1px solid rgba(255, 255, 255, 0.25);
             padding: 10px 14px;
             border-radius: 12px;
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
             display: flex;
@@ -147,8 +154,14 @@
             padding: 20px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 22px;
             flex: 1;
+        }
+
+        @media (max-width: 520px) {
+            .main-content {
+                padding: 16px;
+            }
         }
 
         /* Form Card */
@@ -165,13 +178,13 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 16px;
-            padding-bottom: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
             border-bottom: 1px solid #e2e8f0;
         }
 
         .section-title {
-            font-size: 15px;
+            font-size: 18px;
             font-weight: 700;
             color: #334155;
             display: flex;
@@ -189,14 +202,14 @@
             background: #059669;
             color: white;
             border: none;
-            padding: 8px 12px;
+            padding: 9px 13px;
             border-radius: 10px;
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             box-shadow: 0 2px 4px rgba(5, 150, 105, 0.2);
             transition: opacity 0.2s ease;
         }
@@ -209,14 +222,14 @@
             background: #fff1f2;
             color: #e11d48;
             border: 1px solid #fecdd3;
-            padding: 8px 12px;
+            padding: 9px 13px;
             border-radius: 10px;
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
             transition: opacity 0.2s ease;
         }
 
@@ -228,8 +241,8 @@
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 14px;
+            gap: 14px;
+            margin-bottom: 16px;
         }
 
         @media (max-width: 520px) {
@@ -241,11 +254,11 @@
         .form-group {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 7px;
         }
 
         .form-label {
-            font-size: 12px;
+            font-size: 15px;
             font-weight: 700;
             color: #475569;
             display: flex;
@@ -265,19 +278,19 @@
 
         .input-icon {
             position: absolute;
-            left: 12px;
+            left: 14px;
             color: #94a3b8;
-            font-size: 14px;
+            font-size: 16px;
             pointer-events: none;
         }
 
         .custom-input {
             width: 100%;
-            padding: 12px 12px 12px 36px;
+            padding: 13px 14px 13px 40px;
             background: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 12px;
-            font-size: 14px;
+            font-size: 16px;
             color: #1e293b;
             outline: none;
             transition: all 0.2s ease;
@@ -292,8 +305,8 @@
         .class-options-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 14px;
+            gap: 10px;
+            margin-bottom: 16px;
         }
 
         @media (max-width: 560px) {
@@ -314,13 +327,13 @@
         .class-card-box {
             background: #ffffff;
             border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            padding: 12px 8px;
+            border-radius: 14px;
+            padding: 14px 12px;
             text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             transition: all 0.2s ease;
             height: 100%;
         }
@@ -332,9 +345,10 @@
         }
 
         .class-title {
-            font-size: 12px;
+            font-size: 15px;
             font-weight: 700;
             color: #1e293b;
+            line-height: 1.35;
         }
 
         .class-card-label input[type="radio"]:checked + .class-card-box .class-title {
@@ -342,9 +356,9 @@
         }
 
         .age-tag {
-            font-size: 10px;
+            font-size: 12px;
             font-weight: 700;
-            padding: 2px 8px;
+            padding: 3px 10px;
             border-radius: 8px;
         }
 
@@ -361,40 +375,43 @@
         }
 
         .class-time {
-            font-size: 11px;
-            color: #64748b;
-            font-weight: 500;
+            font-size: 14px;
+            color: #475569;
+            font-weight: 600;
         }
 
         /* Clock Banner */
         .time-banner {
             background: #f1f5f9;
             border: 1px solid #e2e8f0;
-            padding: 10px 12px;
-            border-radius: 10px;
-            font-size: 11px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 14px;
             color: #64748b;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
         }
 
         .clock-text {
             font-family: monospace;
-            font-weight: 600;
+            font-weight: 700;
             color: #334155;
+            font-size: 14px;
         }
 
         /* Primary Submit Button */
         .btn-submit {
             width: 100%;
-            padding: 14px;
+            padding: 15px;
             background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
             color: #ffffff;
             border: none;
             border-radius: 14px;
-            font-size: 15px;
+            font-size: 17px;
             font-weight: 700;
             cursor: pointer;
             display: flex;
@@ -413,7 +430,7 @@
         .queue-section {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
             flex: 1;
         }
 
@@ -427,9 +444,9 @@
         .count-badge {
             background: #dbeaff;
             color: #1e40af;
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 700;
-            padding: 4px 10px;
+            padding: 5px 12px;
             border-radius: 12px;
         }
 
@@ -438,20 +455,20 @@
             background: linear-gradient(145deg, #f8fafc 0%, #eff6ff 100%);
             border: 1px solid #cbd5e1;
             border-radius: 18px;
-            padding: 18px;
+            padding: 20px 16px;
             text-align: center;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
         }
 
         .summary-icon-box {
-            width: 52px;
-            height: 52px;
+            width: 56px;
+            height: 56px;
             background: #dbeaff;
             color: #2563eb;
             border-radius: 16px;
-            font-size: 24px;
+            font-size: 26px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -459,9 +476,10 @@
         }
 
         .headcount-highlight {
-            font-size: 28px;
+            font-size: 34px;
             font-weight: 900;
             color: #2563eb;
+            margin-top: 2px;
         }
 
         /* Breakdown Cards Grid */
@@ -481,66 +499,52 @@
         .breakdown-item {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 12px;
+            border-radius: 14px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 4px;
+            gap: 6px;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
 
         .breakdown-title {
-            font-size: 12px;
+            font-size: 15px;
             font-weight: 700;
             color: #1e293b;
         }
 
         .breakdown-footer {
-            margin-top: 6px;
-            padding-top: 6px;
+            margin-top: 8px;
+            padding-top: 8px;
             border-top: 1px solid #f1f5f9;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 11px;
+            font-size: 14px;
         }
 
         .breakdown-num {
+            font-size: 14px;
             font-weight: 700;
             color: #1d4ed8;
             background: #eff6ff;
-            padding: 2px 8px;
-            border-radius: 6px;
-        }
-
-        /* Notice Box */
-        .privacy-notice {
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            border-radius: 12px;
-            padding: 10px 12px;
-            font-size: 11px;
-            color: #92400e;
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            text-align: left;
-            line-height: 1.5;
+            padding: 3px 10px;
+            border-radius: 8px;
         }
 
         /* Staff Filter Bar */
         .filter-bar {
             display: flex;
-            gap: 6px;
+            gap: 8px;
             flex-wrap: wrap;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }
 
         .filter-pill {
-            padding: 6px 12px;
+            padding: 7px 14px;
             border-radius: 999px;
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 600;
             border: 1px solid #cbd5e1;
             background: #ffffff;
@@ -559,8 +563,8 @@
         .queue-items-container {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            max-height: 400px;
+            gap: 10px;
+            max-height: 440px;
             overflow-y: auto;
         }
 
@@ -568,7 +572,7 @@
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 14px;
-            padding: 12px 14px;
+            padding: 14px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -591,7 +595,7 @@
 
         .item-status-bar {
             width: 6px;
-            height: 42px;
+            height: 48px;
             border-radius: 4px;
             margin-right: 12px;
             flex-shrink: 0;
@@ -605,7 +609,7 @@
         .item-info {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 5px;
             min-width: 0;
         }
 
@@ -613,18 +617,18 @@
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 8px;
         }
 
         .item-seq {
             font-family: monospace;
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 800;
             color: #059669;
         }
 
         .item-name {
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 700;
             color: #0f172a;
         }
@@ -635,26 +639,26 @@
         }
 
         .item-class-badge {
-            font-size: 11px;
+            font-size: 13px;
             background: #f1f5f9;
             color: #475569;
-            padding: 2px 7px;
+            padding: 3px 8px;
             border-radius: 6px;
             display: inline-block;
         }
 
         .item-meta {
-            font-size: 11px;
+            font-size: 13px;
             color: #64748b;
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
         }
 
         .status-pill {
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 700;
-            padding: 5px 10px;
+            padding: 6px 12px;
             border-radius: 999px;
             white-space: nowrap;
             flex-shrink: 0;
@@ -667,12 +671,12 @@
 
         .empty-state {
             text-align: center;
-            padding: 32px 16px;
+            padding: 36px 16px;
             background: #f8fafc;
             border: 1px dashed #cbd5e1;
             border-radius: 14px;
             color: #64748b;
-            font-size: 13px;
+            font-size: 15px;
         }
 
         /* Modals & Dialogs */
@@ -697,112 +701,105 @@
             border-radius: 20px;
             padding: 24px;
             width: 100%;
-            max-width: 360px;
+            max-width: 380px;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
             border: 1px solid #f1f5f9;
-        }
-
-        .pin-input {
-            width: 100%;
-            text-align: center;
-            font-size: 24px;
-            letter-spacing: 8px;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            outline: none;
-            font-family: monospace;
-            margin: 14px 0;
-        }
-
-        .pin-input:focus {
-            border-color: #f59e0b;
-            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
         }
 
         .modal-btns {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            gap: 10px;
         }
 
         .btn-modal-cancel {
-            padding: 12px;
+            padding: 13px;
             background: #f1f5f9;
             color: #475569;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-weight: 600;
-            font-size: 13px;
+            font-size: 15px;
             cursor: pointer;
         }
 
         .btn-modal-confirm {
-            padding: 12px;
+            padding: 13px;
             background: #f59e0b;
             color: white;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-weight: 600;
-            font-size: 13px;
+            font-size: 15px;
             cursor: pointer;
         }
 
         .btn-modal-danger {
-            padding: 12px;
+            padding: 13px;
             background: #e11d48;
             color: white;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-weight: 600;
-            font-size: 13px;
+            font-size: 15px;
             cursor: pointer;
         }
 
-        /* Toast Popup */
+        /* Toast Popup (Enlarged for Clear Mobile / Tablet Visibility) */
         .toast-box {
             position: fixed;
-            bottom: 24px;
+            top: 50%;
             left: 50%;
-            transform: translateX(-50%);
-            background: #1e293b;
-            color: white;
-            padding: 10px 18px;
-            border-radius: 14px;
-            font-size: 13px;
+            transform: translate(-50%, -50%) scale(0.95);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 28px 36px;
+            border-radius: 24px;
+            font-size: 24px;
+            font-weight: 700;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 8px;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-            z-index: 1000;
+            justify-content: center;
+            text-align: center;
+            gap: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            z-index: 1100;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.25s ease;
-            max-width: 90vw;
+            transition: all 0.25s ease;
+            min-width: 280px;
+            max-width: 88vw;
+            cursor: pointer;
         }
 
         .toast-box.show {
             opacity: 1;
             pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .toast-box i {
+            font-size: 52px;
+        }
+
+        .toast-sub {
+            font-size: 18px;
+            font-weight: 500;
+            color: #cbd5e1;
         }
 
         .footer {
-            padding: 12px 20px;
+            padding: 14px 20px;
             background: #f8fafc;
             border-top: 1px solid #e2e8f0;
-            font-size: 11px;
+            font-size: 13px;
             color: #94a3b8;
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             flex-wrap: wrap;
             gap: 8px;
-        }
-
-        .sync-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-weight: 600;
         }
     </style>
 </head>
@@ -818,7 +815,7 @@
                     <h1 class="app-title">
                         花式跳繩班 <span class="badge-waiting">Waiting List</span>
                     </h1>
-                    <p class="app-subtitle">現場自助輪候登記及班別名額管理系統</p>
+                    <p class="app-subtitle">自助輪候登記系統</p>
                 </div>
             </div>
 
@@ -830,7 +827,7 @@
 
                 <button type="button" id="adminToggleBtn" onclick="toggleAdminModal()" class="btn-header">
                     <span id="adminStatusIcon"><i class="fa-solid fa-lock" style="color: #fcd34d;"></i></span>
-                    <span id="adminStatusText">工作人員模式</span>
+                    <span id="adminStatusText">管理員登入</span>
                 </button>
             </div>
         </header>
@@ -842,7 +839,7 @@
 
                 <div class="section-header">
                     <div class="section-title">
-                        <span style="font-size: 18px;">🧸</span>
+                        <span style="font-size: 20px;">🧸</span>
                         <span>跳繩班自助登記</span>
                     </div>
                     <div class="action-btns">
@@ -864,7 +861,7 @@
                         <!-- Name Input -->
                         <div class="form-group">
                             <label class="form-label" for="memberName">
-                                <span>1. 學生 / 會員姓名</span>
+                                <span>1. 會員姓名</span>
                                 <span class="required-star">*</span>
                             </label>
                             <div class="input-wrapper">
@@ -887,7 +884,7 @@
                     </div>
 
                     <!-- Course Choice Radio Grid (Class Name + Age Info + Time) -->
-                    <div class="form-group" style="margin-bottom: 12px;">
+                    <div class="form-group" style="margin-bottom: 14px;">
                         <label class="form-label">
                             <span>3. 意向跳繩班別</span>
                             <span class="required-star">*</span>
@@ -937,7 +934,7 @@
                     <!-- Submit Button -->
                     <button type="submit" class="btn-submit">
                         <i class="fa-solid fa-paper-plane"></i>
-                        <span>確認送出登記</span>
+                        <span>輪候登記</span>
                     </button>
                 </form>
             </section>
@@ -947,8 +944,8 @@
 
                 <div class="queue-header-bar">
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="font-size: 18px;">👇</span>
-                        <h3 id="queueSectionTitle" style="font-size: 15px; font-weight: 700; color: #1e293b;">輪候概況</h3>
+                        <span style="font-size: 20px;">👇</span>
+                        <h3 id="queueSectionTitle" style="font-size: 18px; font-weight: 700; color: #1e293b;">輪候概況</h3>
                     </div>
                     <span id="totalCountBadge" class="count-badge">0 人候補中</span>
                 </div>
@@ -965,68 +962,64 @@
         <!-- Footer -->
         <footer class="footer">
             <span>🪢 花式跳繩班輪候系統</span>
-            <span id="cloudStatusBadge" class="sync-badge">
-                <i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> 工作人員保護機制
-            </span>
         </footer>
     </div>
 
-    <!-- Modal 1: Staff Authentication Dialog (Firebase Email/Password Auth) -->
+    <!-- Modal 1: Admin Authentication Dialog -->
     <div id="adminPinModal" class="modal-overlay hidden">
         <div class="modal-content" style="max-width: 380px;">
-            <div style="text-align: center; margin-bottom: 14px;">
-                <div style="width: 44px; height: 44px; background: #fef3c7; color: #d97706; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px auto; font-size: 20px;">
+            <div style="text-align: center; margin-bottom: 18px;">
+                <div style="width: 48px; height: 48px; background: #fef3c7; color: #d97706; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; font-size: 22px;">
                     <i class="fa-solid fa-user-shield"></i>
                 </div>
-                <h3 style="font-size: 16px; font-weight: 700;">工作人員安全登入</h3>
-                <p style="font-size: 11px; color: #64748b; margin-top: 4px;">必須通過伺服器身分驗證方可讀取參加者資料</p>
+                <h3 style="font-size: 20px; font-weight: 700;">管理員登入</h3>
             </div>
 
-            <form onsubmit="verifyAdminLogin(event)" style="display: flex; flex-direction: column; gap: 10px;">
+            <form onsubmit="verifyAdminLogin(event)" style="display: flex; flex-direction: column; gap: 14px;">
                 <div>
-                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">工作人員電郵 (Staff Email)</label>
-                    <input type="email" id="staffEmailInput" required autocomplete="username" placeholder="例如: staff@jumprope.hk" class="custom-input" style="padding-left: 12px;">
+                    <label style="font-size: 14px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px;">帳號</label>
+                    <input type="email" id="staffEmailInput" required autocomplete="username" placeholder="請輸入帳號" class="custom-input" style="padding-left: 14px;">
                 </div>
 
                 <div>
-                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">登入密碼 (Password)</label>
-                    <input type="password" id="staffPasswordInput" required autocomplete="current-password" placeholder="輸入工作人員密碼" class="custom-input" style="padding-left: 12px;">
+                    <label style="font-size: 14px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px;">密碼</label>
+                    <input type="password" id="staffPasswordInput" required autocomplete="current-password" placeholder="請輸入密碼" class="custom-input" style="padding-left: 14px;">
                 </div>
 
-                <p id="pinErrorMsg" style="font-size: 11px; color: #ef4444; text-align: center; display: none;">帳號或密碼不正確，請重新輸入</p>
+                <p id="pinErrorMsg" style="font-size: 14px; color: #ef4444; text-align: center; display: none;">帳號或密碼不正確</p>
 
                 <div class="modal-btns" style="margin-top: 6px;">
                     <button type="button" onclick="closeAdminModal()" class="btn-modal-cancel">取消</button>
-                    <button type="submit" id="staffLoginSubmitBtn" class="btn-modal-confirm">安全解鎖</button>
+                    <button type="submit" id="staffLoginSubmitBtn" class="btn-modal-confirm">登入</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal 2: Edit Record Modal (Staff Only) -->
+    <!-- Modal 2: Edit Record Modal (Admin Only) -->
     <div id="editRecordModal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 420px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 12px;">
-                <h3 style="font-size: 15px; font-weight: 700;">修改學生登記資料</h3>
-                <button type="button" onclick="closeEditModal()" style="background: none; border: none; font-size: 18px; color: #94a3b8; cursor: pointer; padding: 4px 8px;">✕</button>
+        <div class="modal-content" style="max-width: 440px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 14px;">
+                <h3 style="font-size: 18px; font-weight: 700;">修改登記資料</h3>
+                <button type="button" onclick="closeEditModal()" style="background: none; border: none; font-size: 20px; color: #94a3b8; cursor: pointer; padding: 4px 8px;">✕</button>
             </div>
 
-            <form onsubmit="saveRecordEdit(event)" style="display: flex; flex-direction: column; gap: 10px;">
+            <form onsubmit="saveRecordEdit(event)" style="display: flex; flex-direction: column; gap: 12px;">
                 <input type="hidden" id="editRecordId">
 
                 <div>
-                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">學生/會員名字</label>
-                    <input type="text" id="editName" required class="custom-input" style="padding-left: 12px;">
+                    <label style="font-size: 14px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px;">會員名字</label>
+                    <input type="text" id="editName" required class="custom-input" style="padding-left: 14px;">
                 </div>
 
                 <div>
-                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">聯絡電話</label>
-                    <input type="tel" id="editPhone" required class="custom-input" style="padding-left: 12px;">
+                    <label style="font-size: 14px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px;">聯絡電話</label>
+                    <input type="tel" id="editPhone" required class="custom-input" style="padding-left: 14px;">
                 </div>
 
                 <div>
-                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">意向班別</label>
-                    <select id="editClassChoice" class="custom-input" style="padding-left: 10px; background: white;">
+                    <label style="font-size: 14px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px;">意向班別</label>
+                    <select id="editClassChoice" class="custom-input" style="padding-left: 12px; background: white;">
                         <option value="「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 6:15 - 7:15)">「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 6:15 - 7:15)</option>
                         <option value="「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 7:30 - 8:30)">「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 7:30 - 8:30)</option>
                         <option value="「扎扎跳」花式跳繩組 (10歲或以上) (晚上 8:45 - 9:45)">「扎扎跳」花式跳繩組 (10歲或以上) (晚上 8:45 - 9:45)</option>
@@ -1034,22 +1027,22 @@
                 </div>
 
                 <div>
-                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">輪候狀態</label>
-                    <select id="editStatus" class="custom-input" style="padding-left: 10px; background: white;">
-                        <option value="候補中">🟢 候補中 (In Waiting List)</option>
-                        <option value="已聯絡">🔵 已聯絡通知 (Notified)</option>
-                        <option value="已安排">✅ 已成功報名 (Enrolled)</option>
-                        <option value="已取消">⚪ 已取消/歸還名額 (Cancelled)</option>
+                    <label style="font-size: 14px; font-weight: 700; color: #475569; display: block; margin-bottom: 5px;">輪候狀態</label>
+                    <select id="editStatus" class="custom-input" style="padding-left: 12px; background: white;">
+                        <option value="候補中">🟢 候補中</option>
+                        <option value="已聯絡">🔵 已聯絡</option>
+                        <option value="已安排">✅ 已安排</option>
+                        <option value="已取消">⚪ 已取消</option>
                     </select>
                 </div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 12px; margin-top: 6px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 14px; margin-top: 6px; flex-wrap: wrap; gap: 8px;">
                     <button type="button" onclick="deleteCurrentRecord()" class="btn-clear">
                         <i class="fa-solid fa-trash-can"></i> 刪除紀錄
                     </button>
-                    <div style="display: flex; gap: 6px;">
-                        <button type="button" onclick="closeEditModal()" class="btn-modal-cancel" style="padding: 10px 14px;">取消</button>
-                        <button type="submit" class="btn-modal-confirm" style="background: #2563eb; padding: 10px 16px;">儲存修改</button>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" onclick="closeEditModal()" class="btn-modal-cancel" style="padding: 11px 16px;">取消</button>
+                        <button type="submit" class="btn-modal-confirm" style="background: #2563eb; padding: 11px 18px;">儲存修改</button>
                     </div>
                 </div>
             </form>
@@ -1059,12 +1052,12 @@
     <!-- Modal 3: Custom Confirmation Dialog -->
     <div id="confirmModal" class="modal-overlay hidden">
         <div class="modal-content">
-            <div style="text-align: center; margin-bottom: 16px;">
-                <div style="width: 44px; height: 44px; background: #fff1f2; color: #e11d48; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; font-size: 20px;">
+            <div style="text-align: center; margin-bottom: 18px;">
+                <div style="width: 48px; height: 48px; background: #fff1f2; color: #e11d48; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; font-size: 22px;">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                 </div>
-                <h3 id="confirmModalTitle" style="font-size: 16px; font-weight: 700; color: #0f172a;">確認操作</h3>
-                <p id="confirmModalMessage" style="font-size: 12px; color: #64748b; margin-top: 6px; line-height: 1.5;"></p>
+                <h3 id="confirmModalTitle" style="font-size: 18px; font-weight: 700; color: #0f172a;">確認操作</h3>
+                <p id="confirmModalMessage" style="font-size: 15px; color: #64748b; margin-top: 8px; line-height: 1.5;"></p>
             </div>
             <div class="modal-btns">
                 <button type="button" onclick="closeConfirmModal()" class="btn-modal-cancel">取消</button>
@@ -1074,9 +1067,10 @@
     </div>
 
     <!-- Notification Toast -->
-    <div id="toast" class="toast-box">
+    <div id="toast" class="toast-box" onclick="hideToast()">
         <i id="toastIcon" class="fa-solid fa-circle-check" style="color: #34d399;"></i>
-        <span id="toastMsg">成功送出登記</span>
+        <span id="toastMsg">輪候登記成功！</span>
+        <span id="toastSub" class="toast-sub" style="display: none;"></span>
     </div>
 
     <script>
@@ -1361,13 +1355,7 @@
         }
 
         function updateCloudStatusUI(isOnline) {
-            const badge = document.getElementById('cloudStatusBadge');
-            if (!badge) return;
-            if (isOnline) {
-                badge.innerHTML = `<i class="fa-solid fa-lock" style="color: #2563eb;"></i> 雲端加密隔離同步中`;
-            } else {
-                badge.innerHTML = `<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> 本機儲存・工作人員保護`;
-            }
+            // 保持介面簡潔，無需顯示額外連線狀態文字
         }
 
         // =========================================================================
@@ -1385,7 +1373,7 @@
             const classChoice = selectedRadio ? selectedRadio.value : CLASS_OPTIONS[0].value;
 
             if (!name || !phone) {
-                showToast('請完整填寫姓名及聯絡電話', 'error');
+                showToast('請填寫姓名及聯絡電話', 'error');
                 return;
             }
 
@@ -1425,15 +1413,15 @@
 
                 nameInput.value = '';
                 phoneInput.value = '';
-                showToast(`已成功登記候補！多謝 ${name}`);
+                showToast('輪候登記成功！', 'success', `多謝 ${name}`);
             } catch (err) {
                 console.error('送出登記失敗:', err);
-                showToast('登記時發生錯誤，請檢查網絡或稍後重試', 'error');
+                showToast('登記失敗，請稍後重試', 'error');
             }
         }
 
         // =========================================================================
-        // 5. 畫面渲染（公眾模式僅顯示人數統計；工作人員模式顯示完整名單）
+        // 5. 畫面渲染（公眾模式僅顯示人數統計；管理員模式顯示完整名單）
         // =========================================================================
         function renderQueueList() {
             const container = document.getElementById('queueListContainer');
@@ -1450,7 +1438,7 @@
 
             totalBadge.innerText = `${activeWaitingCount} 人候補中`;
 
-            // A. 一般公眾檢視模式：僅顯示純數字統計，記憶體與網絡均零個人資料
+            // A. 一般公眾檢視模式：僅顯示純數字統計
             if (!isAdminLoggedIn) {
                 titleEl.innerText = '輪候概況';
 
@@ -1463,10 +1451,10 @@
                         <div class="breakdown-item">
                             <div>
                                 <div class="breakdown-title">${escapeHtml(cls.title)}</div>
-                                <div style="margin-top: 4px;">
+                                <div style="margin-top: 5px;">
                                     <span class="age-tag ${cls.ageClass}">${escapeHtml(cls.ageLabel)}</span>
                                 </div>
-                                <div class="class-time" style="margin-top: 4px;">${escapeHtml(cls.time)}</div>
+                                <div class="class-time" style="margin-top: 5px;">${escapeHtml(cls.time)}</div>
                             </div>
                             <div class="breakdown-footer">
                                 <span style="color: #64748b;">現時候補</span>
@@ -1482,25 +1470,20 @@
                             <div class="summary-icon-box">
                                 <i class="fa-solid fa-users"></i>
                             </div>
-                            <div style="margin-top: 10px; font-size: 13px; color: #475569; font-weight: 600;">目前總候補人數</div>
-                            <div class="headcount-highlight">${activeWaitingCount} <span style="font-size: 15px; font-weight: 700;">人</span></div>
+                            <div style="margin-top: 10px; font-size: 15px; color: #475569; font-weight: 600;">目前總候補人數</div>
+                            <div class="headcount-highlight">${activeWaitingCount} <span style="font-size: 18px; font-weight: 700;">人</span></div>
                         </div>
 
                         <div class="breakdown-grid">
                             ${breakdownHtml}
-                        </div>
-
-                        <div class="privacy-notice">
-                            <i class="fa-solid fa-shield-halved" style="margin-top: 2px; flex-shrink: 0;"></i>
-                            <span>參加者資料受伺服器權限隔離保護，公眾裝置不會下載或儲存任何個人姓名與電話，僅限工作人員帳號登入查閱。</span>
                         </div>
                     </div>
                 `;
                 return;
             }
 
-            // B. 工作人員管理模式：顯示篩選按鈕及完整名單卡片
-            titleEl.innerText = '完整輪候名單（點擊紀錄修改）';
+            // B. 管理員模式：顯示篩選按鈕及完整名單卡片
+            titleEl.innerText = '輪候名單';
 
             const statuses = ['全部', '候補中', '已聯絡', '已安排', '已取消'];
             const filterButtonsHtml = statuses.map((st) => {
@@ -1523,7 +1506,7 @@
             if (filteredRecords.length === 0) {
                 listItemsHtml = `
                     <div class="empty-state">
-                        <i class="fa-regular fa-folder-open" style="font-size: 24px; margin-bottom: 6px; display: block; color: #94a3b8;"></i>
+                        <i class="fa-regular fa-folder-open" style="font-size: 26px; margin-bottom: 8px; display: block; color: #94a3b8;"></i>
                         目前沒有符合條件的輪候紀錄
                     </div>
                 `;
@@ -1583,12 +1566,12 @@
         }
 
         // =========================================================================
-        // 6. 工作人員修改及刪除單筆紀錄
+        // 6. 管理員修改及刪除單筆紀錄
         // =========================================================================
         function handleRecordClick(recordId) {
             if (!isAdminLoggedIn) {
                 openAdminModal();
-                showToast('請先登入工作人員帳號以修改紀錄', 'info');
+                showToast('請先登入管理員帳號', 'info');
                 return;
             }
 
@@ -1697,7 +1680,7 @@
 
                 updateAdminUI();
                 renderQueueList();
-                showToast('已安全登出並清除裝置暫存名單', 'info');
+                showToast('已登出管理員帳號', 'info');
             } else {
                 openAdminModal();
             }
@@ -1759,17 +1742,17 @@
                     updateAdminUI();
                     closeAdminModal();
                     subscribeStaffWaitingList();
-                    showToast('工作人員身分驗證成功');
+                    showToast('登入成功');
                 } else {
                     if (errEl) {
-                        errEl.innerText = '尚未連線至雲端驗證伺服器，請檢查網絡連線';
+                        errEl.innerText = '尚未連線至伺服器，請檢查網絡';
                         errEl.style.display = 'block';
                     }
                 }
             } catch (err) {
-                console.warn('工作人員登入失敗:', err.code || err.message);
+                console.warn('管理員登入失敗:', err.code || err.message);
                 if (errEl) {
-                    errEl.innerText = '電郵或密碼不正確，請重新輸入';
+                    errEl.innerText = '帳號或密碼不正確';
                     errEl.style.display = 'block';
                 }
                 if (pwdEl) {
@@ -1779,7 +1762,7 @@
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
-                    submitBtn.innerText = '安全解鎖';
+                    submitBtn.innerText = '登入';
                 }
             }
         }
@@ -1792,23 +1775,23 @@
             if (!btnText || !btnIcon || !toggleBtn) return;
 
             if (isAdminLoggedIn) {
-                btnText.innerText = '已解鎖 (工作人員)';
+                btnText.innerText = '已登入 (管理員)';
                 btnIcon.innerHTML = `<i class="fa-solid fa-lock-open" style="color: #34d399;"></i>`;
                 toggleBtn.classList.add('unlocked');
             } else {
-                btnText.innerText = '工作人員模式';
+                btnText.innerText = '管理員登入';
                 btnIcon.innerHTML = `<i class="fa-solid fa-lock" style="color: #fcd34d;"></i>`;
                 toggleBtn.classList.remove('unlocked');
             }
         }
 
         // =========================================================================
-        // 8. 清除所有紀錄 (僅工作人員可用)
+        // 8. 清除所有紀錄 (僅管理員可用)
         // =========================================================================
         function requestClearData() {
             if (!isAdminLoggedIn) {
                 openAdminModal();
-                showToast('清除紀錄需要工作人員權限', 'info');
+                showToast('請先登入管理員帳號', 'info');
                 return;
             }
 
@@ -1843,12 +1826,12 @@
         }
 
         // =========================================================================
-        // 9. 匯出 Excel (.xlsx) - 僅工作人員可用以保障私隱
+        // 9. 匯出 Excel (.xlsx) - 僅管理員可用
         // =========================================================================
         function exportToExcel() {
             if (!isAdminLoggedIn) {
                 openAdminModal();
-                showToast('匯出名單需要工作人員權限，請先登入', 'info');
+                showToast('請先登入管理員帳號', 'info');
                 return;
             }
 
@@ -1865,7 +1848,7 @@
             const exportData = queueRecords.map((item, idx) => ({
                 '輪候序號': `#${String(queueRecords.length - idx).padStart(3, '0')}`,
                 '登記日期時間': item.timestamp || '',
-                '學生/會員姓名': item.name || '',
+                '會員姓名': item.name || '',
                 '聯絡電話': item.phone || '',
                 '意向班別': item.classChoice || '',
                 '目前狀態': item.status || ''
@@ -1909,14 +1892,24 @@
             }
         }
 
-        function showToast(message, type = 'success') {
+        function showToast(message, type = 'success', subMessage = '') {
             const toast = document.getElementById('toast');
             const toastMsg = document.getElementById('toastMsg');
+            const toastSub = document.getElementById('toastSub');
             const toastIcon = document.getElementById('toastIcon');
 
             if (!toast || !toastMsg || !toastIcon) return;
 
             toastMsg.innerText = message;
+            if (toastSub) {
+                if (subMessage) {
+                    toastSub.innerText = subMessage;
+                    toastSub.style.display = 'block';
+                } else {
+                    toastSub.style.display = 'none';
+                }
+            }
+
             if (type === 'error') {
                 toastIcon.className = 'fa-solid fa-circle-exclamation';
                 toastIcon.style.color = '#f87171';
@@ -1930,7 +1923,12 @@
 
             toast.classList.add('show');
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+            toastTimer = setTimeout(() => hideToast(), 3200);
+        }
+
+        function hideToast() {
+            const toast = document.getElementById('toast');
+            if (toast) toast.classList.remove('show');
         }
 
         function escapeHtml(str) {
