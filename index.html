@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>花式跳繩-輪候自助登記系統</title>
+    <title>花式跳繩班 輪候自助登記系統</title>
 
     <!-- Font Awesome Icons CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1101,14 +1101,14 @@
             }
         ];
 
-        // 【部署設定區】請將 Firebase Console 複製的 firebaseConfig 物件取代下方的 null
-        const manualFirebaseConfig = const firebaseConfig = {
-          apiKey: "AIzaSyDu0OXKC-4e9dXedZieQ71LyDoEQqHun1w",
-          authDomain: "jumpropewaitinglist.firebaseapp.com",
-          projectId: "jumpropewaitinglist",
-          storageBucket: "jumpropewaitinglist.firebasestorage.app",
-          messagingSenderId: "542373113917",
-          appId: "1:542373113917:web:527f64421e13bd5c9c7a54"
+        // Firebase 專案連線設定
+        const manualFirebaseConfig = {
+            apiKey: "AIzaSyDu0OXKC-4e9dXedZieQ71LyDoEQqHun1w",
+            authDomain: "jumpropewaitinglist.firebaseapp.com",
+            projectId: "jumpropewaitinglist",
+            storageBucket: "jumpropewaitinglist.firebasestorage.app",
+            messagingSenderId: "542373113917",
+            appId: "1:542373113917:web:527f64421e13bd5c9c7a54"
         };
 
         let queueRecords = [];
