@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>花式跳繩班 輪候自助登記系統</title>
+    <title>花式跳繩-輪候自助登記系統</title>
 
     <!-- Font Awesome Icons CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -971,24 +971,33 @@
         </footer>
     </div>
 
-    <!-- Modal 1: Staff Authentication Dialog -->
+    <!-- Modal 1: Staff Authentication Dialog (Firebase Email/Password Auth) -->
     <div id="adminPinModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <div style="text-align: center;">
+        <div class="modal-content" style="max-width: 380px;">
+            <div style="text-align: center; margin-bottom: 14px;">
                 <div style="width: 44px; height: 44px; background: #fef3c7; color: #d97706; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px auto; font-size: 20px;">
                     <i class="fa-solid fa-user-shield"></i>
                 </div>
-                <h3 style="font-size: 16px; font-weight: 700;">工作人員身分驗證</h3>
-                <p style="font-size: 11px; color: #64748b; margin-top: 4px;">請輸入工作人員專用密碼以解鎖管理權限</p>
+                <h3 style="font-size: 16px; font-weight: 700;">工作人員安全登入</h3>
+                <p style="font-size: 11px; color: #64748b; margin-top: 4px;">必須通過伺服器身分驗證方可讀取參加者資料</p>
             </div>
 
-            <form onsubmit="verifyAdminPin(event)">
-                <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="輸入密碼" class="pin-input">
-                <p id="pinErrorMsg" style="font-size: 11px; color: #ef4444; text-align: center; margin-bottom: 10px; display: none;">密碼不正確，請重新輸入</p>
+            <form onsubmit="verifyAdminLogin(event)" style="display: flex; flex-direction: column; gap: 10px;">
+                <div>
+                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">工作人員電郵 (Staff Email)</label>
+                    <input type="email" id="staffEmailInput" required autocomplete="username" placeholder="例如: staff@jumprope.hk" class="custom-input" style="padding-left: 12px;">
+                </div>
 
-                <div class="modal-btns">
+                <div>
+                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">登入密碼 (Password)</label>
+                    <input type="password" id="staffPasswordInput" required autocomplete="current-password" placeholder="輸入工作人員密碼" class="custom-input" style="padding-left: 12px;">
+                </div>
+
+                <p id="pinErrorMsg" style="font-size: 11px; color: #ef4444; text-align: center; display: none;">帳號或密碼不正確，請重新輸入</p>
+
+                <div class="modal-btns" style="margin-top: 6px;">
                     <button type="button" onclick="closeAdminModal()" class="btn-modal-cancel">取消</button>
-                    <button type="submit" class="btn-modal-confirm">解鎖管理模式</button>
+                    <button type="submit" id="staffLoginSubmitBtn" class="btn-modal-confirm">安全解鎖</button>
                 </div>
             </form>
         </div>
@@ -1075,7 +1084,7 @@
         // 1. 系統設定、班別清單與全域狀態
         // =========================================================================
         const STORAGE_KEY = 'jump_rope_waiting_list_records_v2';
-        const STAFF_ACCESS_DIGEST = '383223109:170289741';
+        const STAFF_EMAIL_CACHE_KEY = 'jump_rope_staff_email_v1';
 
         const CLASS_OPTIONS = [
             {
@@ -1101,7 +1110,7 @@
             }
         ];
 
-        // Firebase 專案連線設定
+        // Firebase 專案連線設定（公開識別碼，實際資料讀取權限由 Firebase Auth 伺服器嚴格把關）
         const manualFirebaseConfig = {
             apiKey: "AIzaSyDu0OXKC-4e9dXedZieQ71LyDoEQqHun1w",
             authDomain: "jumpropewaitinglist.firebaseapp.com",
@@ -1112,18 +1121,26 @@
         };
 
         let queueRecords = [];
+        let publicStats = {
+            totalWaiting: 0,
+            classCounts: {}
+        };
         let isAdminLoggedIn = false;
         let currentFilter = '全部';
         let pendingConfirmCallback = null;
         let toastTimer = null;
 
-        // 雲端同步狀態物件
+        // 雲端同步與驗證狀態物件
         let cloudState = {
             connected: false,
+            auth: null,
             db: null,
             user: null,
             appId: 'jump-rope-waiting-list',
-            firestoreOps: null
+            authOps: null,
+            firestoreOps: null,
+            unsubStats: null,
+            unsubWaitingList: null
         };
 
         // =========================================================================
@@ -1159,7 +1176,7 @@
         }
 
         // =========================================================================
-        // 3. 本機儲存與雲端同步（Firebase 動態載入，離線不影響運作）
+        // 3. 本機儲存與雲端同步（資料隔離架構：公眾只讀人數統計，工作人員登入後才讀取名單）
         // =========================================================================
         function loadLocalRecords() {
             try {
@@ -1171,12 +1188,13 @@
                     }
                 }
             } catch (err) {
-                console.warn('讀取本機儲存紀錄失敗:', err);
                 queueRecords = [];
             }
         }
 
         function saveLocalRecords() {
+            // 連線至雲端時，絕不將參加者個人資料寫入共用裝置的 localStorage，防止本地殘留
+            if (cloudState.connected) return;
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(queueRecords));
             } catch (err) {
@@ -1219,39 +1237,126 @@
                     ? window.__app_id
                     : 'jump-rope-waiting-list';
 
-                let userCredential;
-                if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
-                    userCredential = await authMod.signInWithCustomToken(auth, window.__initial_auth_token);
-                } else {
-                    userCredential = await authMod.signInAnonymously(auth);
+                cloudState.auth = auth;
+                cloudState.db = db;
+                cloudState.appId = resolvedAppId;
+                cloudState.authOps = authMod;
+                cloudState.firestoreOps = fsMod;
+
+                // 若尚未登入，先以匿名訪客身分連線（僅具新增登記權限，無讀取名單權限）
+                if (!auth.currentUser) {
+                    await authMod.signInAnonymously(auth);
                 }
 
                 cloudState.connected = true;
-                cloudState.db = db;
-                cloudState.user = userCredential.user;
-                cloudState.appId = resolvedAppId;
-                cloudState.firestoreOps = fsMod;
+                cloudState.user = auth.currentUser;
+                // 清除本機舊快取，確保共用平板零殘留個人資料
+                localStorage.removeItem(STORAGE_KEY);
+                queueRecords = [];
 
                 updateCloudStatusUI(true);
 
-                const colRef = fsMod.collection(db, 'artifacts', resolvedAppId, 'public', 'data', 'waiting_list');
-                fsMod.onSnapshot(colRef, (snapshot) => {
-                    const docs = [];
-                    snapshot.forEach((docSnap) => {
-                        docs.push({ id: docSnap.id, ...docSnap.data() });
-                    });
-                    queueRecords = sortRecordsNewestFirst(docs);
-                    saveLocalRecords();
+                // 僅訂閱「公開人數統計（純數字，不含任何姓名或電話）」
+                subscribePublicStats();
+
+                // 若工作人員帳號已登入（例如重新整理頁面），自動恢復管理權限
+                if (auth.currentUser && !auth.currentUser.isAnonymous) {
+                    isAdminLoggedIn = true;
+                    updateAdminUI();
+                    subscribeStaffWaitingList();
+                } else {
                     renderQueueList();
-                }, (err) => {
-                    console.error('雲端資料監聽失敗，切換至本機模式:', err);
-                    cloudState.connected = false;
-                    updateCloudStatusUI(false);
-                });
+                }
             } catch (err) {
-                console.warn('無法連線至雲端資料庫（請確認已啟用 Firebase 匿名登入及 Firestore 規則），目前使用本機儲存模式:', err);
+                console.warn('無法連線至雲端資料庫（請確認已啟用 Firebase 匿名登入及電郵密碼登入），目前使用本機模式:', err);
                 cloudState.connected = false;
                 updateCloudStatusUI(false);
+            }
+        }
+
+        function subscribePublicStats() {
+            if (!cloudState.db || !cloudState.firestoreOps) return;
+            if (cloudState.unsubStats) cloudState.unsubStats();
+
+            const { doc, onSnapshot } = cloudState.firestoreOps;
+            const summaryRef = doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'stats', 'summary');
+
+            cloudState.unsubStats = onSnapshot(summaryRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    publicStats = {
+                        totalWaiting: Number(data.totalWaiting) || 0,
+                        classCounts: data.classCounts || {}
+                    };
+                } else {
+                    publicStats = { totalWaiting: 0, classCounts: {} };
+                }
+                if (!isAdminLoggedIn) {
+                    renderQueueList();
+                }
+            }, (err) => {
+                console.warn('讀取公開人數統計失敗:', err);
+            });
+        }
+
+        function subscribeStaffWaitingList() {
+            if (!cloudState.db || !cloudState.firestoreOps || !isAdminLoggedIn) return;
+            if (cloudState.unsubWaitingList) cloudState.unsubWaitingList();
+
+            const { collection, onSnapshot } = cloudState.firestoreOps;
+            const colRef = collection(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'waiting_list');
+
+            cloudState.unsubWaitingList = onSnapshot(colRef, (snapshot) => {
+                const docs = [];
+                snapshot.forEach((docSnap) => {
+                    docs.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                queueRecords = sortRecordsNewestFirst(docs);
+                renderQueueList();
+                // 同步校準公開人數統計文件
+                syncPublicStatsFromRecords();
+            }, (err) => {
+                console.error('讀取工作人員名單被拒絕或失敗:', err);
+                showToast('權限不足，無法讀取敏感名單資料', 'error');
+                isAdminLoggedIn = false;
+                queueRecords = [];
+                updateAdminUI();
+                renderQueueList();
+            });
+        }
+
+        function unsubscribeStaffWaitingList() {
+            if (cloudState.unsubWaitingList) {
+                cloudState.unsubWaitingList();
+                cloudState.unsubWaitingList = null;
+            }
+            // 鎖定時立即清空記憶體內的所有個人資料
+            if (cloudState.connected) {
+                queueRecords = [];
+            }
+        }
+
+        async function syncPublicStatsFromRecords() {
+            if (!cloudState.connected || !cloudState.db || !cloudState.firestoreOps || !isAdminLoggedIn) return;
+            try {
+                const { doc, setDoc } = cloudState.firestoreOps;
+                const activeRecords = queueRecords.filter(r => r.status === '候補中');
+                const classCounts = {};
+                CLASS_OPTIONS.forEach(cls => {
+                    classCounts[cls.value] = activeRecords.filter(r => r.classChoice === cls.value).length;
+                });
+
+                const summaryData = {
+                    totalWaiting: activeRecords.length,
+                    classCounts: classCounts,
+                    updatedAt: Date.now()
+                };
+
+                publicStats = summaryData;
+                const summaryRef = doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'stats', 'summary');
+                await setDoc(summaryRef, summaryData);
+            } catch (err) {
+                console.warn('更新公開人數統計失敗:', err);
             }
         }
 
@@ -1259,14 +1364,14 @@
             const badge = document.getElementById('cloudStatusBadge');
             if (!badge) return;
             if (isOnline) {
-                badge.innerHTML = `<i class="fa-solid fa-cloud" style="color: #2563eb;"></i> 雲端即時同步中`;
+                badge.innerHTML = `<i class="fa-solid fa-lock" style="color: #2563eb;"></i> 雲端加密隔離同步中`;
             } else {
                 badge.innerHTML = `<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> 本機儲存・工作人員保護`;
             }
         }
 
         // =========================================================================
-        // 4. 會員自助登記送出
+        // 4. 會員自助登記送出（寫入後不在公眾裝置保留個人資料）
         // =========================================================================
         async function handleFormSubmit(event) {
             event.preventDefault();
@@ -1298,8 +1403,20 @@
 
             try {
                 if (cloudState.connected && cloudState.db && cloudState.firestoreOps) {
-                    const { doc, setDoc } = cloudState.firestoreOps;
+                    const { doc, setDoc, increment } = cloudState.firestoreOps;
+
+                    // 1. 將個人資料寫入唯寫集合（公眾無法讀取）
                     await setDoc(doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'waiting_list', recordId), newRecord);
+
+                    // 2. 原子遞增公開人數統計（不含任何個人資料）
+                    const summaryRef = doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'stats', 'summary');
+                    await setDoc(summaryRef, {
+                        totalWaiting: increment(1),
+                        classCounts: {
+                            [classChoice]: increment(1)
+                        },
+                        updatedAt: now.getTime()
+                    }, { merge: true });
                 } else {
                     queueRecords.unshift(newRecord);
                     saveLocalRecords();
@@ -1311,7 +1428,7 @@
                 showToast(`已成功登記候補！多謝 ${name}`);
             } catch (err) {
                 console.error('送出登記失敗:', err);
-                showToast('登記時發生錯誤，請稍後重試', 'error');
+                showToast('登記時發生錯誤，請檢查網絡或稍後重試', 'error');
             }
         }
 
@@ -1325,17 +1442,22 @@
 
             if (!container || !totalBadge || !titleEl) return;
 
-            const activeWaitingCount = queueRecords.filter(r => r.status === '候補中').length;
+            const activeWaitingCount = cloudState.connected
+                ? (isAdminLoggedIn
+                    ? queueRecords.filter(r => r.status === '候補中').length
+                    : (Number(publicStats.totalWaiting) || 0))
+                : queueRecords.filter(r => r.status === '候補中').length;
+
             totalBadge.innerText = `${activeWaitingCount} 人候補中`;
 
-            // A. 一般公眾檢視模式：只顯示輪候人數統計，隱藏所有個人資料
+            // A. 一般公眾檢視模式：僅顯示純數字統計，記憶體與網絡均零個人資料
             if (!isAdminLoggedIn) {
                 titleEl.innerText = '輪候概況';
 
                 const breakdownHtml = CLASS_OPTIONS.map((cls) => {
-                    const clsWaitingCount = queueRecords.filter(
-                        r => r.status === '候補中' && r.classChoice === cls.value
-                    ).length;
+                    const clsWaitingCount = cloudState.connected
+                        ? (Number((publicStats.classCounts || {})[cls.value]) || 0)
+                        : queueRecords.filter(r => r.status === '候補中' && r.classChoice === cls.value).length;
 
                     return `
                         <div class="breakdown-item">
@@ -1369,8 +1491,8 @@
                         </div>
 
                         <div class="privacy-notice">
-                            <i class="fa-solid fa-lock" style="margin-top: 2px; flex-shrink: 0;"></i>
-                            <span>為保障會員個人私隱，詳細輪候名單、姓名及聯絡資料僅供工作人員登入查閱及修改。</span>
+                            <i class="fa-solid fa-shield-halved" style="margin-top: 2px; flex-shrink: 0;"></i>
+                            <span>參加者資料受伺服器權限隔離保護，公眾裝置不會下載或儲存任何個人姓名與電話，僅限工作人員帳號登入查閱。</span>
                         </div>
                     </div>
                 `;
@@ -1466,7 +1588,7 @@
         function handleRecordClick(recordId) {
             if (!isAdminLoggedIn) {
                 openAdminModal();
-                showToast('請先解鎖工作人員模式以修改紀錄', 'info');
+                showToast('請先登入工作人員帳號以修改紀錄', 'info');
                 return;
             }
 
@@ -1554,26 +1676,28 @@
         }
 
         // =========================================================================
-        // 7. 工作人員身分驗證
+        // 7. 工作人員伺服器身分驗證（Firebase Email/Password）
         // =========================================================================
-        function computeAccessDigest(input) {
-            let h1 = 5381;
-            let h2 = 7;
-            for (let i = 0; i < input.length; i++) {
-                const c = input.charCodeAt(i);
-                h1 = (h1 * 33 + c) % 1000000007;
-                h2 = (h2 * 131 + c) % 1000000009;
-            }
-            return `${h1}:${h2}`;
-        }
-
-        function toggleAdminModal() {
+        async function toggleAdminModal() {
             if (isAdminLoggedIn) {
                 isAdminLoggedIn = false;
                 currentFilter = '全部';
+                unsubscribeStaffWaitingList();
+
+                // 登出工作人員帳號並切回匿名訪客模式，確保裝置不留存任何讀取權限
+                if (cloudState.connected && cloudState.auth && cloudState.authOps) {
+                    try {
+                        await cloudState.authOps.signOut(cloudState.auth);
+                        await cloudState.authOps.signInAnonymously(cloudState.auth);
+                        cloudState.user = cloudState.auth.currentUser;
+                    } catch (err) {
+                        console.warn('切換回匿名訪客模式時發生錯誤:', err);
+                    }
+                }
+
                 updateAdminUI();
                 renderQueueList();
-                showToast('已鎖定並切換回公眾登記模式', 'info');
+                showToast('已安全登出並清除裝置暫存名單', 'info');
             } else {
                 openAdminModal();
             }
@@ -1581,14 +1705,24 @@
 
         function openAdminModal() {
             const modal = document.getElementById('adminPinModal');
-            const input = document.getElementById('pinInput');
+            const emailInput = document.getElementById('staffEmailInput');
+            const pwdInput = document.getElementById('staffPasswordInput');
             const errMsg = document.getElementById('pinErrorMsg');
 
             if (errMsg) errMsg.style.display = 'none';
-            if (input) input.value = '';
+            if (pwdInput) pwdInput.value = '';
+
+            // 自動帶入上次使用過的工作人員電郵，方便平板快速輸入密碼
+            const cachedEmail = localStorage.getItem(STAFF_EMAIL_CACHE_KEY) || '';
+            if (emailInput) emailInput.value = cachedEmail;
+
             if (modal) modal.classList.remove('hidden');
             setTimeout(() => {
-                if (input) input.focus();
+                if (cachedEmail && pwdInput) {
+                    pwdInput.focus();
+                } else if (emailInput) {
+                    emailInput.focus();
+                }
             }, 60);
         }
 
@@ -1597,23 +1731,55 @@
             if (modal) modal.classList.add('hidden');
         }
 
-        function verifyAdminPin(event) {
+        async function verifyAdminLogin(event) {
             event.preventDefault();
-            const inputEl = document.getElementById('pinInput');
+            const emailEl = document.getElementById('staffEmailInput');
+            const pwdEl = document.getElementById('staffPasswordInput');
             const errEl = document.getElementById('pinErrorMsg');
-            const inputPin = inputEl ? inputEl.value.trim() : '';
+            const submitBtn = document.getElementById('staffLoginSubmitBtn');
 
-            if (computeAccessDigest(inputPin) === STAFF_ACCESS_DIGEST) {
-                isAdminLoggedIn = true;
-                updateAdminUI();
-                renderQueueList();
-                closeAdminModal();
-                showToast('工作人員模式已解鎖');
-            } else {
-                if (errEl) errEl.style.display = 'block';
-                if (inputEl) {
-                    inputEl.value = '';
-                    inputEl.focus();
+            const email = emailEl ? emailEl.value.trim() : '';
+            const password = pwdEl ? pwdEl.value : '';
+
+            if (!email || !password) return;
+
+            if (errEl) errEl.style.display = 'none';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerText = '驗證中...';
+            }
+
+            try {
+                if (cloudState.connected && cloudState.auth && cloudState.authOps) {
+                    const cred = await cloudState.authOps.signInWithEmailAndPassword(cloudState.auth, email, password);
+                    cloudState.user = cred.user;
+                    localStorage.setItem(STAFF_EMAIL_CACHE_KEY, email);
+
+                    isAdminLoggedIn = true;
+                    updateAdminUI();
+                    closeAdminModal();
+                    subscribeStaffWaitingList();
+                    showToast('工作人員身分驗證成功');
+                } else {
+                    if (errEl) {
+                        errEl.innerText = '尚未連線至雲端驗證伺服器，請檢查網絡連線';
+                        errEl.style.display = 'block';
+                    }
+                }
+            } catch (err) {
+                console.warn('工作人員登入失敗:', err.code || err.message);
+                if (errEl) {
+                    errEl.innerText = '電郵或密碼不正確，請重新輸入';
+                    errEl.style.display = 'block';
+                }
+                if (pwdEl) {
+                    pwdEl.value = '';
+                    pwdEl.focus();
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = '安全解鎖';
                 }
             }
         }
@@ -1682,7 +1848,7 @@
         function exportToExcel() {
             if (!isAdminLoggedIn) {
                 openAdminModal();
-                showToast('匯出名單需要工作人員權限，請先解鎖', 'info');
+                showToast('匯出名單需要工作人員權限，請先登入', 'info');
                 return;
             }
 
