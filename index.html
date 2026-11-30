@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>花式跳繩-輪候自助登記系統</title>
+
+    <!-- Font Awesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel Generation (.xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Web App & Standalone Window Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <style>
+        /* ==========================================================================
+           1. Pure Native CSS Reset & Typography (Standalone, No Tailwind Dependency)
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans HK", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #eef2f6;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 12px;
+        }
+
+        /* App Container Card */
+        .app-card {
+            width: 100%;
+            max-width: 680px;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.08), 0 10px 15px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            margin: auto 0;
+            min-height: 85vh;
+        }
+
+        /* App Header */
+        .app-header {
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%);
+            color: #ffffff;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-title-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            flex-shrink: 0;
+        }
+
+        .app-title {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            letter-spacing: -0.3px;
+        }
+
+        .badge-waiting {
+            background: #f59e0b;
+            color: #0f172a;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+
+        .app-subtitle {
+            font-size: 12px;
+            color: #dbeaff;
+            margin-top: 2px;
+        }
+
+        /* Header Buttons */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-header:active {
+            transform: scale(0.96);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-header.unlocked {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: rgba(52, 211, 153, 0.4);
+            color: #a7f3d0;
+        }
+
+        /* Main Content Layout */
+        .main-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 1;
+        }
+
+        /* Form Card */
+        .form-section {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btns {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-excel {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 4px rgba(5, 150, 105, 0.2);
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-excel:active {
+            opacity: 0.85;
+        }
+
+        .btn-clear {
+            background: #fff1f2;
+            color: #e11d48;
+            border: 1px solid #fecdd3;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-clear:active {
+            opacity: 0.85;
+        }
+
+        /* Inputs & Form Groups */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 520px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .required-star {
+            color: #ef4444;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            color: #94a3b8;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .custom-input {
+            width: 100%;
+            padding: 12px 12px 12px 36px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #1e293b;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .custom-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Class Selection Radio Cards */
+        .class-options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 560px) {
+            .class-options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .class-card-label {
+            cursor: pointer;
+            display: block;
+        }
+
+        .class-card-label input[type="radio"] {
+            display: none;
+        }
+
+        .class-card-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+            height: 100%;
+        }
+
+        .class-card-label input[type="radio"]:checked + .class-card-box {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+        }
+
+        .class-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .class-card-label input[type="radio"]:checked + .class-card-box .class-title {
+            color: #1d4ed8;
+        }
+
+        .age-tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 8px;
+        }
+
+        .age-tag-amber {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .age-tag-indigo {
+            background: #e0e7ff;
+            color: #3730a3;
+            border: 1px solid #c7d2fe;
+        }
+
+        .class-time {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Clock Banner */
+        .time-banner {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 11px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .clock-text {
+            font-family: monospace;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        /* Primary Submit Button */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        /* Queue Overview Section */
+        .queue-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .queue-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .count-badge {
+            background: #dbeaff;
+            color: #1e40af;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        /* Public Mode Summary Box */
+        .public-summary-card {
+            background: linear-gradient(145deg, #f8fafc 0%, #eff6ff 100%);
+            border: 1px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 18px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .summary-icon-box {
+            width: 52px;
+            height: 52px;
+            background: #dbeaff;
+            color: #2563eb;
+            border-radius: 16px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .headcount-highlight {
+            font-size: 28px;
+            font-weight: 900;
+            color: #2563eb;
+        }
+
+        /* Breakdown Cards Grid */
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            text-align: left;
+        }
+
+        @media (max-width: 520px) {
+            .breakdown-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .breakdown-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .breakdown-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .breakdown-footer {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .breakdown-num {
+            font-weight: 700;
+            color: #1d4ed8;
+            background: #eff6ff;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        /* Notice Box */
+        .privacy-notice {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 11px;
+            color: #92400e;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            text-align: left;
+            line-height: 1.5;
+        }
+
+        /* Staff Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .filter-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-pill.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        /* Staff Queue List Items */
+        .queue-items-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .queue-item-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .queue-item-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .item-left {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .item-status-bar {
+            width: 6px;
+            height: 42px;
+            border-radius: 4px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .bar-waiting { background: #10b981; }
+        .bar-notified { background: #3b82f6; }
+        .bar-enrolled { background: #6366f1; }
+        .bar-cancelled { background: #cbd5e1; }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .item-name-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .item-seq {
+            font-family: monospace;
+            font-size: 12px;
+            font-weight: 800;
+            color: #059669;
+        }
+
+        .item-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .item-name.cancelled {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        .item-class-badge {
+            font-size: 11px;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 2px 7px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .item-meta {
+            font-size: 11px;
+            color: #64748b;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .status-pill {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .pill-waiting { background: #d1fae5; color: #065f46; }
+        .pill-notified { background: #dbeafe; color: #1e40af; }
+        .pill-enrolled { background: #e0e7ff; color: #3730a3; }
+        .pill-cancelled { background: #f1f5f9; color: #64748b; }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px 16px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* Modals & Dialogs */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 999;
+        }
+
+        .modal-overlay.hidden {
+            display: none !important;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            border: 1px solid #f1f5f9;
+        }
+
+        .pin-input {
+            width: 100%;
+            text-align: center;
+            font-size: 24px;
+            letter-spacing: 8px;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            outline: none;
+            font-family: monospace;
+            margin: 14px 0;
+        }
+
+        .pin-input:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+
+        .modal-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-modal-cancel {
+            padding: 12px;
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-modal-confirm {
+            padding: 12px;
+            background: #f59e0b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-modal-danger {
+            padding: 12px;
+            background: #e11d48;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* Toast Popup */
+        .toast-box {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 14px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            max-width: 90vw;
+        }
+
+        .toast-box.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .footer {
+            padding: 12px 20px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            font-size: 11px;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .sync-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-card">
+
+        <!-- App Header Bar -->
+        <header class="app-header">
+            <div class="header-title-box">
+                <div class="header-icon">🪢</div>
+                <div>
+                    <h1 class="app-title">
+                        花式跳繩班 <span class="badge-waiting">Waiting List</span>
+                    </h1>
+                    <p class="app-subtitle">現場自助輪候登記及班別名額管理系統</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button type="button" onclick="toggleFullscreen()" class="btn-header" title="切換全螢幕視窗模式">
+                    <i id="fullscreenIcon" class="fa-solid fa-expand"></i>
+                    <span>全螢幕</span>
+                </button>
+
+                <button type="button" id="adminToggleBtn" onclick="toggleAdminModal()" class="btn-header">
+                    <span id="adminStatusIcon"><i class="fa-solid fa-lock" style="color: #fcd34d;"></i></span>
+                    <span id="adminStatusText">工作人員模式</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+
+            <!-- Registration Form Section -->
+            <section class="form-section">
+
+                <div class="section-header">
+                    <div class="section-title">
+                        <span style="font-size: 18px;">🧸</span>
+                        <span>跳繩班自助登記</span>
+                    </div>
+                    <div class="action-btns">
+                        <button type="button" onclick="exportToExcel()" class="btn-excel">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>匯出 Excel</span>
+                        </button>
+                        <button type="button" id="clearDataBtn" onclick="requestClearData()" class="btn-clear">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>清除紀錄</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Input Form -->
+                <form id="waitingListForm" onsubmit="handleFormSubmit(event)">
+                    <div class="form-grid">
+
+                        <!-- Name Input -->
+                        <div class="form-group">
+                            <label class="form-label" for="memberName">
+                                <span>1. 學生 / 會員姓名</span>
+                                <span class="required-star">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-user input-icon"></i>
+                                <input type="text" id="memberName" required placeholder="輸入姓名 (例如: 陳小明)" class="custom-input">
+                            </div>
+                        </div>
+
+                        <!-- Phone Input -->
+                        <div class="form-group">
+                            <label class="form-label" for="memberPhone">
+                                <span>2. 聯絡電話號碼</span>
+                                <span class="required-star">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-phone input-icon"></i>
+                                <input type="tel" id="memberPhone" required pattern="[0-9]{8,11}" placeholder="例如: 91234567" class="custom-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course Choice Radio Grid (Class Name + Age Info + Time) -->
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label class="form-label">
+                            <span>3. 意向跳繩班別</span>
+                            <span class="required-star">*</span>
+                        </label>
+
+                        <div class="class-options-grid">
+
+                            <!-- Option 1 -->
+                            <label class="class-card-label">
+                                <input type="radio" name="classChoice" value="「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 6:15 - 7:15)" checked>
+                                <div class="class-card-box">
+                                    <span class="class-title">「跳跳扎扎」花式跳繩組</span>
+                                    <span class="age-tag age-tag-amber">對象：6 至 10 歲</span>
+                                    <span class="class-time">晚上 6:15 - 7:15</span>
+                                </div>
+                            </label>
+
+                            <!-- Option 2 -->
+                            <label class="class-card-label">
+                                <input type="radio" name="classChoice" value="「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 7:30 - 8:30)">
+                                <div class="class-card-box">
+                                    <span class="class-title">「跳跳扎扎」花式跳繩組</span>
+                                    <span class="age-tag age-tag-amber">對象：6 至 10 歲</span>
+                                    <span class="class-time">晚上 7:30 - 8:30</span>
+                                </div>
+                            </label>
+
+                            <!-- Option 3 -->
+                            <label class="class-card-label">
+                                <input type="radio" name="classChoice" value="「扎扎跳」花式跳繩組 (10歲或以上) (晚上 8:45 - 9:45)">
+                                <div class="class-card-box">
+                                    <span class="class-title">「扎扎跳」花式跳繩組</span>
+                                    <span class="age-tag age-tag-indigo">對象：10 歲或以上兒童</span>
+                                    <span class="class-time">晚上 8:45 - 9:45</span>
+                                </div>
+                            </label>
+
+                        </div>
+                    </div>
+
+                    <!-- Live Timestamp Preview Bar -->
+                    <div class="time-banner">
+                        <span><i class="fa-regular fa-clock" style="color: #2563eb;"></i> 自動登記時間：</span>
+                        <span id="liveClock" class="clock-text">--:--:--</span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn-submit">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>確認送出登記</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Queue Overview / Staff List Section -->
+            <section class="queue-section">
+
+                <div class="queue-header-bar">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="font-size: 18px;">👇</span>
+                        <h3 id="queueSectionTitle" style="font-size: 15px; font-weight: 700; color: #1e293b;">輪候概況</h3>
+                    </div>
+                    <span id="totalCountBadge" class="count-badge">0 人候補中</span>
+                </div>
+
+                <!-- Dynamic Container (Public Summary vs Staff Detailed List) -->
+                <div id="queueListContainer" style="flex: 1;">
+                    <!-- Rendered via JS -->
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <span>🪢 花式跳繩班輪候系統</span>
+            <span id="cloudStatusBadge" class="sync-badge">
+                <i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> 工作人員保護機制
+            </span>
+        </footer>
+    </div>
+
+    <!-- Modal 1: Staff Authentication Dialog -->
+    <div id="adminPinModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div style="text-align: center;">
+                <div style="width: 44px; height: 44px; background: #fef3c7; color: #d97706; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px auto; font-size: 20px;">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h3 style="font-size: 16px; font-weight: 700;">工作人員身分驗證</h3>
+                <p style="font-size: 11px; color: #64748b; margin-top: 4px;">請輸入工作人員專用密碼以解鎖管理權限</p>
+            </div>
+
+            <form onsubmit="verifyAdminPin(event)">
+                <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="輸入密碼" class="pin-input">
+                <p id="pinErrorMsg" style="font-size: 11px; color: #ef4444; text-align: center; margin-bottom: 10px; display: none;">密碼不正確，請重新輸入</p>
+
+                <div class="modal-btns">
+                    <button type="button" onclick="closeAdminModal()" class="btn-modal-cancel">取消</button>
+                    <button type="submit" class="btn-modal-confirm">解鎖管理模式</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Edit Record Modal (Staff Only) -->
+    <div id="editRecordModal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 420px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 12px;">
+                <h3 style="font-size: 15px; font-weight: 700;">修改學生登記資料</h3>
+                <button type="button" onclick="closeEditModal()" style="background: none; border: none; font-size: 18px; color: #94a3b8; cursor: pointer; padding: 4px 8px;">✕</button>
+            </div>
+
+            <form onsubmit="saveRecordEdit(event)" style="display: flex; flex-direction: column; gap: 10px;">
+                <input type="hidden" id="editRecordId">
+
+                <div>
+                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">學生/會員名字</label>
+                    <input type="text" id="editName" required class="custom-input" style="padding-left: 12px;">
+                </div>
+
+                <div>
+                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">聯絡電話</label>
+                    <input type="tel" id="editPhone" required class="custom-input" style="padding-left: 12px;">
+                </div>
+
+                <div>
+                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">意向班別</label>
+                    <select id="editClassChoice" class="custom-input" style="padding-left: 10px; background: white;">
+                        <option value="「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 6:15 - 7:15)">「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 6:15 - 7:15)</option>
+                        <option value="「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 7:30 - 8:30)">「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 7:30 - 8:30)</option>
+                        <option value="「扎扎跳」花式跳繩組 (10歲或以上) (晚上 8:45 - 9:45)">「扎扎跳」花式跳繩組 (10歲或以上) (晚上 8:45 - 9:45)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="font-size: 11px; font-weight: 700; color: #475569; display: block; margin-bottom: 4px;">輪候狀態</label>
+                    <select id="editStatus" class="custom-input" style="padding-left: 10px; background: white;">
+                        <option value="候補中">🟢 候補中 (In Waiting List)</option>
+                        <option value="已聯絡">🔵 已聯絡通知 (Notified)</option>
+                        <option value="已安排">✅ 已成功報名 (Enrolled)</option>
+                        <option value="已取消">⚪ 已取消/歸還名額 (Cancelled)</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 12px; margin-top: 6px;">
+                    <button type="button" onclick="deleteCurrentRecord()" class="btn-clear">
+                        <i class="fa-solid fa-trash-can"></i> 刪除紀錄
+                    </button>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" onclick="closeEditModal()" class="btn-modal-cancel" style="padding: 10px 14px;">取消</button>
+                        <button type="submit" class="btn-modal-confirm" style="background: #2563eb; padding: 10px 16px;">儲存修改</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Custom Confirmation Dialog -->
+    <div id="confirmModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div style="text-align: center; margin-bottom: 16px;">
+                <div style="width: 44px; height: 44px; background: #fff1f2; color: #e11d48; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; font-size: 20px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="confirmModalTitle" style="font-size: 16px; font-weight: 700; color: #0f172a;">確認操作</h3>
+                <p id="confirmModalMessage" style="font-size: 12px; color: #64748b; margin-top: 6px; line-height: 1.5;"></p>
+            </div>
+            <div class="modal-btns">
+                <button type="button" onclick="closeConfirmModal()" class="btn-modal-cancel">取消</button>
+                <button type="button" onclick="executeConfirmAction()" class="btn-modal-danger">確定執行</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast-box">
+        <i id="toastIcon" class="fa-solid fa-circle-check" style="color: #34d399;"></i>
+        <span id="toastMsg">成功送出登記</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 系統設定、班別清單與全域狀態
+        // =========================================================================
+        const STORAGE_KEY = 'jump_rope_waiting_list_records_v2';
+        const STAFF_ACCESS_DIGEST = '383223109:170289741';
+
+        const CLASS_OPTIONS = [
+            {
+                value: '「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 6:15 - 7:15)',
+                title: '「跳跳扎扎」花式跳繩組',
+                ageLabel: '對象：6 至 10 歲',
+                ageClass: 'age-tag-amber',
+                time: '晚上 6:15 - 7:15'
+            },
+            {
+                value: '「跳跳扎扎」花式跳繩組 (6-10歲) (晚上 7:30 - 8:30)',
+                title: '「跳跳扎扎」花式跳繩組',
+                ageLabel: '對象：6 至 10 歲',
+                ageClass: 'age-tag-amber',
+                time: '晚上 7:30 - 8:30'
+            },
+            {
+                value: '「扎扎跳」花式跳繩組 (10歲或以上) (晚上 8:45 - 9:45)',
+                title: '「扎扎跳」花式跳繩組',
+                ageLabel: '對象：10 歲或以上兒童',
+                ageClass: 'age-tag-indigo',
+                time: '晚上 8:45 - 9:45'
+            }
+        ];
+
+        // 【部署設定區】請將 Firebase Console 複製的 firebaseConfig 物件取代下方的 null
+        const manualFirebaseConfig = null;
+
+        let queueRecords = [];
+        let isAdminLoggedIn = false;
+        let currentFilter = '全部';
+        let pendingConfirmCallback = null;
+        let toastTimer = null;
+
+        // 雲端同步狀態物件
+        let cloudState = {
+            connected: false,
+            db: null,
+            user: null,
+            appId: 'jump-rope-waiting-list',
+            firestoreOps: null
+        };
+
+        // =========================================================================
+        // 2. 初始化系統與即時時鐘
+        // =========================================================================
+        function initApp() {
+            startLiveClock();
+            loadLocalRecords();
+            updateAdminUI();
+            renderQueueList();
+            initCloudSync();
+        }
+
+        function startLiveClock() {
+            const updateClock = () => {
+                const clockEl = document.getElementById('liveClock');
+                if (clockEl) {
+                    clockEl.innerText = formatDateTime(new Date());
+                }
+            };
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        function formatDateTime(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            const hh = String(dateObj.getHours()).padStart(2, '0');
+            const mm = String(dateObj.getMinutes()).padStart(2, '0');
+            const ss = String(dateObj.getSeconds()).padStart(2, '0');
+            return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
+        }
+
+        // =========================================================================
+        // 3. 本機儲存與雲端同步（Firebase 動態載入，離線不影響運作）
+        // =========================================================================
+        function loadLocalRecords() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        queueRecords = sortRecordsNewestFirst(parsed);
+                    }
+                }
+            } catch (err) {
+                console.warn('讀取本機儲存紀錄失敗:', err);
+                queueRecords = [];
+            }
+        }
+
+        function saveLocalRecords() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(queueRecords));
+            } catch (err) {
+                console.warn('寫入本機儲存紀錄失敗:', err);
+            }
+        }
+
+        function sortRecordsNewestFirst(list) {
+            return [...list].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        async function initCloudSync() {
+            let firebaseConfig = manualFirebaseConfig;
+            if (!firebaseConfig && typeof window.__firebase_config !== 'undefined' && window.__firebase_config) {
+                try {
+                    firebaseConfig = typeof window.__firebase_config === 'string'
+                        ? JSON.parse(window.__firebase_config)
+                        : window.__firebase_config;
+                } catch (err) {
+                    firebaseConfig = null;
+                }
+            }
+
+            if (!firebaseConfig || !firebaseConfig.apiKey) {
+                updateCloudStatusUI(false);
+                return;
+            }
+
+            try {
+                const [appMod, authMod, fsMod] = await Promise.all([
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+                ]);
+
+                const app = appMod.initializeApp(firebaseConfig);
+                const auth = authMod.getAuth(app);
+                const db = fsMod.getFirestore(app);
+                const resolvedAppId = (typeof window.__app_id !== 'undefined' && window.__app_id)
+                    ? window.__app_id
+                    : 'jump-rope-waiting-list';
+
+                let userCredential;
+                if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
+                    userCredential = await authMod.signInWithCustomToken(auth, window.__initial_auth_token);
+                } else {
+                    userCredential = await authMod.signInAnonymously(auth);
+                }
+
+                cloudState.connected = true;
+                cloudState.db = db;
+                cloudState.user = userCredential.user;
+                cloudState.appId = resolvedAppId;
+                cloudState.firestoreOps = fsMod;
+
+                updateCloudStatusUI(true);
+
+                const colRef = fsMod.collection(db, 'artifacts', resolvedAppId, 'public', 'data', 'waiting_list');
+                fsMod.onSnapshot(colRef, (snapshot) => {
+                    const docs = [];
+                    snapshot.forEach((docSnap) => {
+                        docs.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    queueRecords = sortRecordsNewestFirst(docs);
+                    saveLocalRecords();
+                    renderQueueList();
+                }, (err) => {
+                    console.error('雲端資料監聽失敗，切換至本機模式:', err);
+                    cloudState.connected = false;
+                    updateCloudStatusUI(false);
+                });
+            } catch (err) {
+                console.warn('無法連線至雲端資料庫（請確認已啟用 Firebase 匿名登入及 Firestore 規則），目前使用本機儲存模式:', err);
+                cloudState.connected = false;
+                updateCloudStatusUI(false);
+            }
+        }
+
+        function updateCloudStatusUI(isOnline) {
+            const badge = document.getElementById('cloudStatusBadge');
+            if (!badge) return;
+            if (isOnline) {
+                badge.innerHTML = `<i class="fa-solid fa-cloud" style="color: #2563eb;"></i> 雲端即時同步中`;
+            } else {
+                badge.innerHTML = `<i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> 本機儲存・工作人員保護`;
+            }
+        }
+
+        // =========================================================================
+        // 4. 會員自助登記送出
+        // =========================================================================
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const nameInput = document.getElementById('memberName');
+            const phoneInput = document.getElementById('memberPhone');
+            const selectedRadio = document.querySelector('input[name="classChoice"]:checked');
+
+            const name = nameInput.value.trim();
+            const phone = phoneInput.value.trim();
+            const classChoice = selectedRadio ? selectedRadio.value : CLASS_OPTIONS[0].value;
+
+            if (!name || !phone) {
+                showToast('請完整填寫姓名及聯絡電話', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const recordId = `rec_${now.getTime()}_${Math.random().toString(36).slice(2, 7)}`;
+            const newRecord = {
+                id: recordId,
+                name: name,
+                phone: phone,
+                classChoice: classChoice,
+                status: '候補中',
+                timestamp: formatDateTime(now),
+                createdAt: now.getTime()
+            };
+
+            try {
+                if (cloudState.connected && cloudState.db && cloudState.firestoreOps) {
+                    const { doc, setDoc } = cloudState.firestoreOps;
+                    await setDoc(doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'waiting_list', recordId), newRecord);
+                } else {
+                    queueRecords.unshift(newRecord);
+                    saveLocalRecords();
+                    renderQueueList();
+                }
+
+                nameInput.value = '';
+                phoneInput.value = '';
+                showToast(`已成功登記候補！多謝 ${name}`);
+            } catch (err) {
+                console.error('送出登記失敗:', err);
+                showToast('登記時發生錯誤，請稍後重試', 'error');
+            }
+        }
+
+        // =========================================================================
+        // 5. 畫面渲染（公眾模式僅顯示人數統計；工作人員模式顯示完整名單）
+        // =========================================================================
+        function renderQueueList() {
+            const container = document.getElementById('queueListContainer');
+            const totalBadge = document.getElementById('totalCountBadge');
+            const titleEl = document.getElementById('queueSectionTitle');
+
+            if (!container || !totalBadge || !titleEl) return;
+
+            const activeWaitingCount = queueRecords.filter(r => r.status === '候補中').length;
+            totalBadge.innerText = `${activeWaitingCount} 人候補中`;
+
+            // A. 一般公眾檢視模式：只顯示輪候人數統計，隱藏所有個人資料
+            if (!isAdminLoggedIn) {
+                titleEl.innerText = '輪候概況';
+
+                const breakdownHtml = CLASS_OPTIONS.map((cls) => {
+                    const clsWaitingCount = queueRecords.filter(
+                        r => r.status === '候補中' && r.classChoice === cls.value
+                    ).length;
+
+                    return `
+                        <div class="breakdown-item">
+                            <div>
+                                <div class="breakdown-title">${escapeHtml(cls.title)}</div>
+                                <div style="margin-top: 4px;">
+                                    <span class="age-tag ${cls.ageClass}">${escapeHtml(cls.ageLabel)}</span>
+                                </div>
+                                <div class="class-time" style="margin-top: 4px;">${escapeHtml(cls.time)}</div>
+                            </div>
+                            <div class="breakdown-footer">
+                                <span style="color: #64748b;">現時候補</span>
+                                <span class="breakdown-num">${clsWaitingCount} 人</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="public-summary-card">
+                        <div>
+                            <div class="summary-icon-box">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div style="margin-top: 10px; font-size: 13px; color: #475569; font-weight: 600;">目前總候補人數</div>
+                            <div class="headcount-highlight">${activeWaitingCount} <span style="font-size: 15px; font-weight: 700;">人</span></div>
+                        </div>
+
+                        <div class="breakdown-grid">
+                            ${breakdownHtml}
+                        </div>
+
+                        <div class="privacy-notice">
+                            <i class="fa-solid fa-lock" style="margin-top: 2px; flex-shrink: 0;"></i>
+                            <span>為保障會員個人私隱，詳細輪候名單、姓名及聯絡資料僅供工作人員登入查閱及修改。</span>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // B. 工作人員管理模式：顯示篩選按鈕及完整名單卡片
+            titleEl.innerText = '完整輪候名單（點擊紀錄修改）';
+
+            const statuses = ['全部', '候補中', '已聯絡', '已安排', '已取消'];
+            const filterButtonsHtml = statuses.map((st) => {
+                const count = st === '全部'
+                    ? queueRecords.length
+                    : queueRecords.filter(r => r.status === st).length;
+                const activeClass = currentFilter === st ? 'active' : '';
+                return `
+                    <button type="button" class="filter-pill ${activeClass}" onclick="setFilterStatus('${st}')">
+                        ${st} (${count})
+                    </button>
+                `;
+            }).join('');
+
+            const filteredRecords = currentFilter === '全部'
+                ? queueRecords
+                : queueRecords.filter(r => r.status === currentFilter);
+
+            let listItemsHtml = '';
+            if (filteredRecords.length === 0) {
+                listItemsHtml = `
+                    <div class="empty-state">
+                        <i class="fa-regular fa-folder-open" style="font-size: 24px; margin-bottom: 6px; display: block; color: #94a3b8;"></i>
+                        目前沒有符合條件的輪候紀錄
+                    </div>
+                `;
+            } else {
+                listItemsHtml = filteredRecords.map((item) => {
+                    const globalIndex = queueRecords.findIndex(r => r.id === item.id);
+                    const seqNum = `#${String(queueRecords.length - globalIndex).padStart(3, '0')}`;
+                    const { barClass, pillClass } = getStatusStyles(item.status);
+                    const cancelledClass = item.status === '已取消' ? 'cancelled' : '';
+
+                    return `
+                        <div class="queue-item-card" onclick="handleRecordClick('${escapeHtml(item.id)}')">
+                            <div class="item-left">
+                                <div class="item-status-bar ${barClass}"></div>
+                                <div class="item-info">
+                                    <div class="item-name-row">
+                                        <span class="item-seq">${seqNum}</span>
+                                        <span class="item-name ${cancelledClass}">${escapeHtml(item.name)}</span>
+                                    </div>
+                                    <div>
+                                        <span class="item-class-badge">${escapeHtml(item.classChoice)}</span>
+                                    </div>
+                                    <div class="item-meta">
+                                        <span><i class="fa-solid fa-phone"></i> ${escapeHtml(item.phone)}</span>
+                                        <span><i class="fa-regular fa-clock"></i> ${escapeHtml(item.timestamp)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="status-pill ${pillClass}">${escapeHtml(item.status)}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            container.innerHTML = `
+                <div class="filter-bar">${filterButtonsHtml}</div>
+                <div class="queue-items-container">${listItemsHtml}</div>
+            `;
+        }
+
+        function setFilterStatus(status) {
+            currentFilter = status;
+            renderQueueList();
+        }
+
+        function getStatusStyles(status) {
+            switch (status) {
+                case '已聯絡':
+                    return { barClass: 'bar-notified', pillClass: 'pill-notified' };
+                case '已安排':
+                    return { barClass: 'bar-enrolled', pillClass: 'pill-enrolled' };
+                case '已取消':
+                    return { barClass: 'bar-cancelled', pillClass: 'pill-cancelled' };
+                default:
+                    return { barClass: 'bar-waiting', pillClass: 'pill-waiting' };
+            }
+        }
+
+        // =========================================================================
+        // 6. 工作人員修改及刪除單筆紀錄
+        // =========================================================================
+        function handleRecordClick(recordId) {
+            if (!isAdminLoggedIn) {
+                openAdminModal();
+                showToast('請先解鎖工作人員模式以修改紀錄', 'info');
+                return;
+            }
+
+            const target = queueRecords.find(r => r.id === recordId);
+            if (!target) return;
+
+            document.getElementById('editRecordId').value = target.id;
+            document.getElementById('editName').value = target.name || '';
+            document.getElementById('editPhone').value = target.phone || '';
+            document.getElementById('editClassChoice').value = target.classChoice || CLASS_OPTIONS[0].value;
+            document.getElementById('editStatus').value = target.status || '候補中';
+
+            document.getElementById('editRecordModal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editRecordModal').classList.add('hidden');
+        }
+
+        async function saveRecordEdit(event) {
+            event.preventDefault();
+            if (!isAdminLoggedIn) return;
+
+            const recordId = document.getElementById('editRecordId').value;
+            const updatedData = {
+                name: document.getElementById('editName').value.trim(),
+                phone: document.getElementById('editPhone').value.trim(),
+                classChoice: document.getElementById('editClassChoice').value,
+                status: document.getElementById('editStatus').value
+            };
+
+            if (!updatedData.name || !updatedData.phone) {
+                showToast('姓名及聯絡電話不能為空', 'error');
+                return;
+            }
+
+            try {
+                if (cloudState.connected && cloudState.db && cloudState.firestoreOps) {
+                    const { doc, updateDoc } = cloudState.firestoreOps;
+                    await updateDoc(doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'waiting_list', recordId), updatedData);
+                } else {
+                    const idx = queueRecords.findIndex(r => r.id === recordId);
+                    if (idx !== -1) {
+                        queueRecords[idx] = { ...queueRecords[idx], ...updatedData };
+                        saveLocalRecords();
+                        renderQueueList();
+                    }
+                }
+                closeEditModal();
+                showToast('已更新登記資料');
+            } catch (err) {
+                console.error('更新紀錄失敗:', err);
+                showToast('更新失敗，請稍後重試', 'error');
+            }
+        }
+
+        function deleteCurrentRecord() {
+            if (!isAdminLoggedIn) return;
+
+            const recordId = document.getElementById('editRecordId').value;
+            const target = queueRecords.find(r => r.id === recordId);
+            if (!target) return;
+
+            openConfirmModal(
+                '確認刪除紀錄',
+                `確定要永久刪除「${target.name}」的輪候紀錄嗎？此操作無法復原。`,
+                async () => {
+                    try {
+                        if (cloudState.connected && cloudState.db && cloudState.firestoreOps) {
+                            const { doc, deleteDoc } = cloudState.firestoreOps;
+                            await deleteDoc(doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'waiting_list', recordId));
+                        } else {
+                            queueRecords = queueRecords.filter(r => r.id !== recordId);
+                            saveLocalRecords();
+                            renderQueueList();
+                        }
+                        closeEditModal();
+                        showToast('已刪除該筆輪候紀錄');
+                    } catch (err) {
+                        console.error('刪除紀錄失敗:', err);
+                        showToast('刪除失敗，請稍後重試', 'error');
+                    }
+                }
+            );
+        }
+
+        // =========================================================================
+        // 7. 工作人員身分驗證
+        // =========================================================================
+        function computeAccessDigest(input) {
+            let h1 = 5381;
+            let h2 = 7;
+            for (let i = 0; i < input.length; i++) {
+                const c = input.charCodeAt(i);
+                h1 = (h1 * 33 + c) % 1000000007;
+                h2 = (h2 * 131 + c) % 1000000009;
+            }
+            return `${h1}:${h2}`;
+        }
+
+        function toggleAdminModal() {
+            if (isAdminLoggedIn) {
+                isAdminLoggedIn = false;
+                currentFilter = '全部';
+                updateAdminUI();
+                renderQueueList();
+                showToast('已鎖定並切換回公眾登記模式', 'info');
+            } else {
+                openAdminModal();
+            }
+        }
+
+        function openAdminModal() {
+            const modal = document.getElementById('adminPinModal');
+            const input = document.getElementById('pinInput');
+            const errMsg = document.getElementById('pinErrorMsg');
+
+            if (errMsg) errMsg.style.display = 'none';
+            if (input) input.value = '';
+            if (modal) modal.classList.remove('hidden');
+            setTimeout(() => {
+                if (input) input.focus();
+            }, 60);
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('adminPinModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function verifyAdminPin(event) {
+            event.preventDefault();
+            const inputEl = document.getElementById('pinInput');
+            const errEl = document.getElementById('pinErrorMsg');
+            const inputPin = inputEl ? inputEl.value.trim() : '';
+
+            if (computeAccessDigest(inputPin) === STAFF_ACCESS_DIGEST) {
+                isAdminLoggedIn = true;
+                updateAdminUI();
+                renderQueueList();
+                closeAdminModal();
+                showToast('工作人員模式已解鎖');
+            } else {
+                if (errEl) errEl.style.display = 'block';
+                if (inputEl) {
+                    inputEl.value = '';
+                    inputEl.focus();
+                }
+            }
+        }
+
+        function updateAdminUI() {
+            const btnText = document.getElementById('adminStatusText');
+            const btnIcon = document.getElementById('adminStatusIcon');
+            const toggleBtn = document.getElementById('adminToggleBtn');
+
+            if (!btnText || !btnIcon || !toggleBtn) return;
+
+            if (isAdminLoggedIn) {
+                btnText.innerText = '已解鎖 (工作人員)';
+                btnIcon.innerHTML = `<i class="fa-solid fa-lock-open" style="color: #34d399;"></i>`;
+                toggleBtn.classList.add('unlocked');
+            } else {
+                btnText.innerText = '工作人員模式';
+                btnIcon.innerHTML = `<i class="fa-solid fa-lock" style="color: #fcd34d;"></i>`;
+                toggleBtn.classList.remove('unlocked');
+            }
+        }
+
+        // =========================================================================
+        // 8. 清除所有紀錄 (僅工作人員可用)
+        // =========================================================================
+        function requestClearData() {
+            if (!isAdminLoggedIn) {
+                openAdminModal();
+                showToast('清除紀錄需要工作人員權限', 'info');
+                return;
+            }
+
+            if (queueRecords.length === 0) {
+                showToast('目前沒有可清除的紀錄', 'info');
+                return;
+            }
+
+            openConfirmModal(
+                '確認清空所有紀錄',
+                `確定要永久清空全部 ${queueRecords.length} 筆輪候紀錄嗎？此操作無法復原。`,
+                async () => {
+                    try {
+                        if (cloudState.connected && cloudState.db && cloudState.firestoreOps) {
+                            const { doc, deleteDoc } = cloudState.firestoreOps;
+                            const deletePromises = queueRecords.map(item =>
+                                deleteDoc(doc(cloudState.db, 'artifacts', cloudState.appId, 'public', 'data', 'waiting_list', item.id))
+                            );
+                            await Promise.all(deletePromises);
+                        } else {
+                            queueRecords = [];
+                            saveLocalRecords();
+                            renderQueueList();
+                        }
+                        showToast('所有輪候紀錄已清空');
+                    } catch (err) {
+                        console.error('清空紀錄失敗:', err);
+                        showToast('清空失敗，請稍後重試', 'error');
+                    }
+                }
+            );
+        }
+
+        // =========================================================================
+        // 9. 匯出 Excel (.xlsx) - 僅工作人員可用以保障私隱
+        // =========================================================================
+        function exportToExcel() {
+            if (!isAdminLoggedIn) {
+                openAdminModal();
+                showToast('匯出名單需要工作人員權限，請先解鎖', 'info');
+                return;
+            }
+
+            if (queueRecords.length === 0) {
+                showToast('目前沒有可以匯出的資料', 'error');
+                return;
+            }
+
+            if (typeof XLSX === 'undefined') {
+                showToast('Excel 匯出工具尚未載入，請檢查網絡連線', 'error');
+                return;
+            }
+
+            const exportData = queueRecords.map((item, idx) => ({
+                '輪候序號': `#${String(queueRecords.length - idx).padStart(3, '0')}`,
+                '登記日期時間': item.timestamp || '',
+                '學生/會員姓名': item.name || '',
+                '聯絡電話': item.phone || '',
+                '意向班別': item.classChoice || '',
+                '目前狀態': item.status || ''
+            }));
+
+            try {
+                const worksheet = XLSX.utils.json_to_sheet(exportData);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'WaitingList');
+
+                const today = new Date();
+                const dateStr = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
+                XLSX.writeFile(workbook, `花式跳繩班_輪候名單_${dateStr}.xlsx`);
+                showToast('已成功下載 Excel 檔案');
+            } catch (err) {
+                console.error('匯出 Excel 發生錯誤:', err);
+                showToast('匯出 Excel 發生錯誤', 'error');
+            }
+        }
+
+        // =========================================================================
+        // 10. 自訂確認視窗、通知提示及輔助函式
+        // =========================================================================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmModalTitle').innerText = title;
+            document.getElementById('confirmModalMessage').innerText = message;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmCallback = null;
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        async function executeConfirmAction() {
+            const callback = pendingConfirmCallback;
+            closeConfirmModal();
+            if (typeof callback === 'function') {
+                await callback();
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+
+            if (!toast || !toastMsg || !toastIcon) return;
+
+            toastMsg.innerText = message;
+            if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-exclamation';
+                toastIcon.style.color = '#f87171';
+            } else if (type === 'info') {
+                toastIcon.className = 'fa-solid fa-circle-info';
+                toastIcon.style.color = '#fbbf24';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-check';
+                toastIcon.style.color = '#34d399';
+            }
+
+            toast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[m]);
+        }
+
+        function toggleFullscreen() {
+            const icon = document.getElementById('fullscreenIcon');
+            if (!document.fullscreenElement) {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                }
+                if (icon) icon.className = 'fa-solid fa-compress';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+                if (icon) icon.className = 'fa-solid fa-expand';
+            }
+        }
+
+        // 啟動系統（相容 DOMContentLoaded 已觸發或未觸發的情況）
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
